@@ -314,16 +314,23 @@ func cmdSetup(args []string, out io.Writer) error {
 	defer stop()
 
 	lib := *libDir
+	cache := filepath.Join(judge.CacheDir(), "lib")
 	switch {
 	case lib != "":
-	case judge.HasLibs(judge.DefaultLibDir()):
+	case judge.HasLibs(judge.DefaultLibDir()) && judge.DefaultLibDir() != cache:
 		lib = judge.DefaultLibDir()
 	default:
-		lib = filepath.Join(judge.CacheDir(), "lib")
+		lib = cache
 	}
-	if judge.HasLibs(lib) {
+	// the cache holds what an older tddt installed; its bindings need this build
+	if judge.HasLibs(lib) && (lib != cache || setup.LibsCurrent(lib, runtime.GOOS)) {
 		fmt.Fprintf(out, "llama.cpp libraries: %s\n", lib)
 	} else {
+		if lib == cache {
+			if err := os.RemoveAll(cache); err != nil {
+				return err
+			}
+		}
 		fmt.Fprintf(out, "Installing llama.cpp libraries into %s\n", lib)
 		if err := setup.InstallLibs(ctx, runtime.GOOS, lib, out); err != nil {
 			return err

@@ -118,8 +118,18 @@ func TestInstallLibsTarGz(t *testing.T) {
 	Libs["linux"] = Asset{URL: srv.URL + "/l.tar.gz", SHA256: sum(archive)}
 	defer func() { Libs["linux"] = old }()
 	dir := t.TempDir()
+	if LibsCurrent(dir, "linux") {
+		t.Fatal("empty dir is not current")
+	}
 	if err := InstallLibs(context.Background(), "linux", dir, nil); err != nil {
 		t.Fatal(err)
+	}
+	if !LibsCurrent(dir, "linux") {
+		t.Fatal("fresh install should be current")
+	}
+	Libs["linux"] = Asset{URL: srv.URL + "/newer.tar.gz"}
+	if LibsCurrent(dir, "linux") {
+		t.Fatal("libs from an older build should not be current")
 	}
 	if data, err := os.ReadFile(filepath.Join(dir, "libllama.so")); err != nil || string(data) != "ELF" {
 		t.Fatalf("symlinked lib: %q %v", data, err)
@@ -156,7 +166,7 @@ func TestInstallLibsZip(t *testing.T) {
 	for _, e := range entries {
 		names = append(names, e.Name())
 	}
-	if strings.Join(names, ",") != "ggml-vulkan.dll,ggml.dll,llama.dll" {
+	if strings.Join(names, ",") != "ggml-vulkan.dll,ggml.dll,llama-build,llama.dll" {
 		t.Fatalf("got %v", names)
 	}
 }

@@ -35,17 +35,17 @@ var Model = Asset{
 	Size:   3013027808,
 }
 
-// Libs are the llama.cpp b11146 builds that yzma v1.28.0 is tested with.
+// Libs are the llama.cpp b13263 builds that yzma v1.36.0 is tested with.
 // The Vulkan builds contain the CPU backends too, so one download serves
 // machines with and without a GPU.
 var Libs = map[string]Asset{
 	"linux": {
-		URL:    "https://github.com/ggml-org/llama.cpp/releases/download/b11146/llama-b11146-bin-ubuntu-vulkan-x64.tar.gz",
-		SHA256: "d3ce40fce7403cc93bcf5718fc46c6efb61ed9709f8e5d9f10c86bf0e30e8fb3",
+		URL:    "https://github.com/ggml-org/llama.cpp/releases/download/b13263/llama-b13263-bin-ubuntu-vulkan-x64.tar.gz",
+		SHA256: "b9cac51940171c4fd30946f47dd25ba162445f071cb690b0cab8b358c04a708c",
 	},
 	"windows": {
-		URL:    "https://github.com/ggml-org/llama.cpp/releases/download/b11146/llama-b11146-bin-win-vulkan-x64.zip",
-		SHA256: "55a378aa095b466979d85075234f66d7655c7a7483222af0c006c0e55b4d7bd6",
+		URL:    "https://github.com/ggml-org/llama.cpp/releases/download/b13263/llama-b13263-bin-win-vulkan-x64.zip",
+		SHA256: "ebd543294e247ce71fec48639a8243be2e6aa8f2c1ede1b4a2fe7c4254657eae",
 	},
 }
 
@@ -183,10 +183,23 @@ func InstallLibs(ctx context.Context, goos, dir string, progress io.Writer) erro
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
+	extract := extractTarGz
 	if strings.HasSuffix(archive, ".zip") {
-		return extractZip(archive, dir)
+		extract = extractZip
 	}
-	return extractTarGz(archive, dir)
+	if err := extract(archive, dir); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, stamp), []byte(a.URL), 0o644)
+}
+
+// stamp names the file in a lib dir that records which build InstallLibs put there.
+const stamp = "llama-build"
+
+// LibsCurrent reports whether InstallLibs put this tddt's pinned build for goos into dir.
+func LibsCurrent(dir, goos string) bool {
+	b, err := os.ReadFile(filepath.Join(dir, stamp))
+	return err == nil && string(b) == Libs[goos].URL
 }
 
 // wanted keeps shared libraries and licence files; the llama.cpp tools

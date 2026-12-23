@@ -50,7 +50,7 @@ func OpenEngine(o EngineOptions) (*Engine, error) {
 			os.Setenv("PATH", o.LibDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 		}
 		if err := llama.Load(o.LibDir); err != nil {
-			loadErr = fmt.Errorf("loading llama.cpp libraries from %s: %w", o.LibDir, err)
+			loadErr = fmt.Errorf("loading llama.cpp libraries from %s (run tddt setup): %w", o.LibDir, err)
 			return
 		}
 		llama.LogSet(llama.LogSilent())

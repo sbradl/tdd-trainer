@@ -50,7 +50,7 @@ Both downloads are SHA-256 checked. Example output (progress lines shortened):
 
 ```text
 Installing llama.cpp libraries into /home/you/.cache/tddt/lib
-llama-b11146-bin-ubuntu-vulkan-x64.tar.gz: 31 MB downloaded
+llama-b13263-bin-ubuntu-vulkan-x64.tar.gz: 31 MB downloaded
 Downloading the judge model (3.0 GB) into /home/you/.cache/tddt/models/Qwen_Qwen3.5-4B-Q4_K_M.gguf
 Qwen_Qwen3.5-4B-Q4_K_M.gguf:  42.0% of 3013 MB, 48.3 MB/s
 …
